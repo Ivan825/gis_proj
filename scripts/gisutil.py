@@ -203,3 +203,13 @@ def osm_elements(path, kind):
         geom.Transform(TO_UTM)
         out.append((geom, tags, f"{el['type']}/{el['id']}"))
     return out
+
+
+def finalize_gpkg(path=C.GPKG):
+    """Checkpoint and leave the GeoPackage in rollback-journal mode so that the
+    next process (e.g. QGIS opening many layers at once) never sees a stale WAL."""
+    import sqlite3
+    con = sqlite3.connect(str(path))
+    con.execute("PRAGMA wal_checkpoint(TRUNCATE)")
+    con.execute("PRAGMA journal_mode=DELETE")
+    con.close()

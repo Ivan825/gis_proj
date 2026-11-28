@@ -3,6 +3,7 @@
 # Usage:  bash scripts/run_all.sh            (all steps)
 #         bash scripts/run_all.sh 04 05      (selected steps)
 set -euo pipefail
+ulimit -n 4096 2>/dev/null || true
 QGIS_APP="${QGIS_APP:-/Applications/QGIS-LTR.app}"
 PY="$QGIS_APP/Contents/MacOS/python"
 export QT_QPA_PLATFORM=offscreen

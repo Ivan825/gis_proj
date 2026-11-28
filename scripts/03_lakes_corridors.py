@@ -68,7 +68,8 @@ def main():
     merged = merge_overlapping(lakes)
     kept = []
     for m in merged:
-        g = m["geom"]
+        g = m["geom"].Buffer(10).Buffer(-10)    # close 4–7 m gaps between OSM lake zones
+        m["geom"] = g
         a_ha = g.GetArea() / 1e4
         if a_ha < C.MIN_LAKE_HA:
             continue
@@ -209,3 +210,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+    U.finalize_gpkg()
