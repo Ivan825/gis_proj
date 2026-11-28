@@ -46,14 +46,21 @@ BANDS = ["blue", "green", "red", "nir08", "swir16", "swir22", "qa_pixel"]
 SR_SCALE, SR_OFFSET = 0.0000275, -0.2
 
 # ---------------------------------------------------------------------------
-# Land-cover rules (surface reflectance indices). Transparent thresholds,
-# validated against ESA WorldCover 2021 in 04_landcover.py.
+# Land-cover rule set (surface-reflectance indices), applied in this order:
+#   1 Water       MNDWI > t_water and NDVI < 0.30
+#   2 Vegetation  NDVI  > t_veg
+#   3 Built-up    MNDWI > t_mndwi_built and SWIR-ratio < t_swir_built
+#   4 Open land   everything else (dry grass, fallow, bare soil)
+# where SWIR-ratio = (SWIR1-SWIR2)/(SWIR1+SWIR2).
+# The four thresholds are grid-searched in 04_landcover.py on a calibration
+# half of ESA WorldCover 2021 reference points; the other half is kept for an
+# independent accuracy assessment. The values below are the search ranges.
 # ---------------------------------------------------------------------------
-MNDWI_WATER = 0.0      # MNDWI > 0  and NDVI < 0.3          -> water
-NDVI_VEG = 0.30        # NDVI  > 0.30                        -> vegetation
-NDVI_SPARSE = 0.20     # 0.20 < NDVI <= 0.30 and NDBI < 0    -> vegetation (dry scrub)
-# everything else -> built-up / impervious / bare
-LC_CLASSES = {1: "Water", 2: "Vegetation", 3: "Built-up / bare"}
+GRID_T_WATER = [-0.10, -0.05, 0.0, 0.05, 0.10, 0.15]
+GRID_T_VEG = [0.26, 0.28, 0.30, 0.32, 0.34, 0.36, 0.38, 0.40]
+GRID_T_MNDWI_BUILT = [-0.46, -0.44, -0.42, -0.40, -0.38, -0.36, -0.34]
+GRID_T_SWIR_BUILT = [0.08, 0.10, 0.12, 0.14, 0.16, 0.18]
+LC_CLASSES = {1: "Water", 2: "Vegetation", 3: "Built-up", 4: "Open land"}
 
 # ---------------------------------------------------------------------------
 # Hydrology
