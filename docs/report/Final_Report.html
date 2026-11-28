@@ -1,0 +1,269 @@
+<!doctype html><html><head><meta charset='utf-8'><title>Final Report – Bellandur–Varthur Lake Connectivity</title><style>
+    @page { size: A4; margin: 18mm 17mm 18mm 17mm; }
+    body { font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; font-size: 10.2pt; line-height: 1.45; color: #1d1d1d; }
+    h1 { font-size: 21pt; color: #0b3c5d; margin: 0 0 6pt; line-height: 1.2; }
+    h2 { font-size: 13.5pt; color: #0b3c5d; border-bottom: 1.5pt solid #0b3c5d; padding-bottom: 2pt; margin-top: 18pt; }
+    h3 { font-size: 11pt; color: #0b3c5d; margin: 12pt 0 4pt; }
+    p { margin: 4pt 0 7pt; text-align: justify; }
+    table { border-collapse: collapse; width: 100%; margin: 6pt 0 10pt; font-size: 8.6pt; page-break-inside: avoid; }
+    table.small { font-size: 7.8pt; }
+    th { background: #0b3c5d; color: white; text-align: left; padding: 3pt 4pt; font-weight: 600; }
+    td { border-bottom: 0.5pt solid #d6d6d6; padding: 2.5pt 4pt; vertical-align: top; }
+    tr:nth-child(even) td { background: #f5f8fb; }
+    figure { margin: 8pt 0 12pt; page-break-inside: avoid; text-align: center; }
+    figure.map img { width: 100%; border: 0.5pt solid #ccc; }
+    figure.chart img { width: 82%; }
+    figure.half img { width: 62%; }
+    figcaption { font-size: 8.6pt; color: #444; text-align: left; margin-top: 3pt; }
+    .title-page { height: 245mm; display: flex; flex-direction: column; justify-content: center; page-break-after: always; }
+    .kicker { color: #4a6f8a; letter-spacing: 1.5pt; font-size: 9.5pt; text-transform: uppercase; }
+    .meta { margin-top: 18pt; font-size: 10.5pt; }
+    .meta td { border: none; padding: 2pt 10pt 2pt 0; background: none !important; }
+    .callout { background: #eef4f9; border-left: 3pt solid #0b3c5d; padding: 6pt 10pt; margin: 8pt 0; }
+    .kpis { display: flex; gap: 8pt; margin: 8pt 0 10pt; }
+    .kpi { flex: 1; border: 0.6pt solid #c9d8e4; padding: 6pt 8pt; border-radius: 3pt; }
+    .kpi b { display: block; font-size: 15pt; color: #0b3c5d; }
+    .kpi span { font-size: 8pt; color: #555; }
+    .pb { page-break-before: always; }
+    ol.refs li { font-size: 8.8pt; margin-bottom: 3pt; }
+    code { font-size: 8.8pt; background: #f2f2f2; padding: 0 2pt; }
+    </style></head><body>
+<div class="title-page">
+  <div class="kicker">GIS Project · Final Report</div>
+  <h1>Mapping Disruption of Natural Drainage Pathways and Lake Connectivity in the Bellandur–Varthur System, Bengaluru</h1>
+  <p style="font-size:12pt;color:#4a6f8a;text-align:left">Multi-temporal remote sensing (2001–2026) and terrain analysis in QGIS</p>
+  <table class="meta">
+    <tr><td><b>Group members</b></td><td>Ishaan Sodhi (IMT2023090)<br>Ivan Bhargawa (IMT2023022)<br>Swayam Kotecha (IMT2023615)</td></tr>
+    <tr><td><b>Software</b></td><td>QGIS 3.44 LTR (Processing: Fill Sinks Wang &amp; Liu, buffer, line intersections, zonal histogram, join-by-nearest, print layouts &amp; atlas), PyQGIS, GDAL</td></tr>
+    <tr><td><b>Data</b></td><td>Copernicus DEM GLO-30 · Landsat 5/7/8 Collection 2 Level-2 · Sentinel-2 L2A · ESA WorldCover 2021 · OpenStreetMap</td></tr>
+    <tr><td><b>Repository</b></td><td>github.com/Ivan825/gis_proj — every number, map and table is reproducible with <code>scripts/run_all.sh</code></td></tr>
+  </table>
+  <div class="kpis" style="margin-top:22pt">
+    <div class="kpi"><b>260 km²</b><span>DEM-derived catchment at the Varthur spill point</span></div>
+    <div class="kpi"><b>53 lakes · 52 links</b><span>lake-to-lake terrain corridors traced</span></div>
+    <div class="kpi"><b>22% → 58%</b><span>built-up share of the catchment, 2001 → 2026</span></div>
+    <div class="kpi"><b>24 km</b><span>of 112 km corridor built over with no open drain mapped</span></div>
+  </div>
+</div>
+
+<h2>Abstract</h2>
+<p>Bengaluru's lakes were once linked by valley-bottom channels that passed runoff from one tank to the next. This study asks where
+urban growth around the Bellandur–Varthur system now coincides with potential breaks or constrictions in those terrain corridors.
+A 260 km² catchment was delineated from the Copernicus GLO-30 DEM at the Varthur Lake spill point; D8 flow paths were traced from
+the outlet of each of 53 OpenStreetMap lakes (≥ 2 ha) to the next lake downstream, giving 52 lake-to-lake corridors
+(112 km). Land cover was mapped for five dry-season Landsat epochs (2001, 2011, 2016, 2021, 2026) with an index rule set
+whose thresholds were calibrated against ESA WorldCover 2021; on a spatially independent hold-out the map reaches 80%
+overall accuracy (κ = 0.70) for water / pervious / built-up, with a built-up user's accuracy of 91%.
+Built-up land grew from 58 km² (22%) to 144 km² (58%); inside the corridor buffers
+it rose faster, from 18% to 59%. Every 100 m corridor segment was scored on six transparent criteria (built-up share and
+gain, road/rail crossings, flow importance, distance to the nearest mapped drain, building cover). 24 km of corridor
+are built over with no mapped open drain and 14 km are built-up reaches crossed by roads or rail.
+The southern chains feeding Bellandur (Begur, Chikka Begur, Gottigere–Hulimavu–Madiwala) show the greatest apparent obstruction. Fifteen
+sites are ranked for field verification. Because DEM paths cannot see culverts or covered drains, all conflicts are reported as
+<i>potential</i> bottlenecks.</p>
+
+<h2>1. Background and problem statement</h2>
+<p>South-east Bengaluru drains through the Koramangala–Challaghatta (K&amp;C) valley, a cascade of tanks (<i>keres</i>) built to store
+and pass on monsoon runoff. Each tank's surplus weir (<i>kodi</i>) spills into a channel (<i>rajakaluve</i>) that feeds the next tank,
+so the lakes behave as one connected system ending at Bellandur and Varthur. Since the 2000s the valley has absorbed the
+Outer Ring Road / IT corridor and large residential layouts around Sarjapur, Begur and Varthur. Where development occupies
+valley floors, or roads cross them on narrow culverts, the connecting channels may be narrowed, diverted or buried, reducing
+connectivity and raising flood risk (Hebbar et al.; <i>Flood Routing in the Catchment of Urbanized Lakes</i>, 2015).</p>
+<p><b>Problem statement.</b> Does land-cover change and urban development around the Bellandur–Varthur system coincide with potential
+breaks or constrictions in the natural drainage corridors that connect its lakes? The aim is to identify and rank candidate
+bottleneck locations for further inspection — not to verify the condition of covered or engineered drains.</p>
+<p><b>Objectives.</b> (1) Delineate the catchment, terrain flow paths and lakes; (2) map changes in built-up land, vegetation and water
+across multiple dates; (3) identify where development overlaps or approaches drainage corridors; (4) rank potential bottlenecks with
+transparent GIS criteria and produce a priority map. <b>Research questions:</b> RQ1 How has land cover around the lake-to-lake corridors changed?
+RQ2 Where do terrain flow paths intersect built-up areas and major roads? RQ3 Which lake connections show the greatest apparent
+narrowing or obstruction? RQ4 Which locations merit field verification?</p>
+
+<h2>2. Study area</h2>
+<p>The study area is the DEM-derived catchment of Varthur Lake (Figure 1): 260 km² extending from Lalbagh and Jayanagar in the west
+to Varthur in the east and from Kaggadasapura in the north to Gottigere and Begur in the south. Elevation falls from ≈ 970 m on the
+southern and western ridges to ≈ 860 m at Varthur. The catchment contains 53 mapped lakes of 2 ha or more (1,008 ha in total),
+the largest being Bellandur Lake, Varthur Lake, Madiwala Lake, Begur Lake, Hulimavu Lake, Halanayakanahalli Lake, Sarakki Kere, Gunjuru Lake, Chikka Bellanduru Lake, Saul Kere, Hosakere, Gunjuru Palya Lake. Bellandur (315 ha) receives runoff from 150 km² and drains to Varthur (154 ha), the outlet of the system.</p>
+<figure class="map"><img src="../../outputs/maps/01_study_area_lake_network.png"><figcaption><b>Figure 1.</b> Study area, catchment and lake network. Arrows trace the terrain-derived path from each lake's spill point to the next lake.</figcaption></figure>
+
+<h2 class="pb">3. Data</h2>
+<table class=""><thead><tr><th>Dataset</th><th>Resolution / date</th><th>Use</th><th>Source</th></tr></thead><tbody><tr><td>Copernicus DEM GLO-30</td><td>30 m, 2011–2015 TanDEM-X</td><td>Sink filling, flow direction, accumulation, catchment</td><td>ESA / AWS open data</td></tr><tr><td>Landsat 7 ETM+ (pre-SLC failure)</td><td>30 m, 3 Mar 2001</td><td>Land cover epoch 1</td><td>USGS Collection 2 L2 via Planetary Computer</td></tr><tr><td>Landsat 5 TM</td><td>30 m, 7 Mar 2011</td><td>Land cover epoch 2</td><td>USGS C2 L2</td></tr><tr><td>Landsat 8 OLI</td><td>30 m, 20 Mar 2016 · 2 Mar 2021 · 12 Feb 2026</td><td>Land cover epochs 3–5</td><td>USGS C2 L2</td></tr><tr><td>ESA WorldCover 2021 v200</td><td>10 m → 30 m majority</td><td>Threshold calibration and accuracy assessment</td><td>ESA</td></tr><tr><td>Sentinel-2 L2A true colour</td><td>10 m, 1 Feb 2026</td><td>Detail map, field-check atlas</td><td>ESA Copernicus</td></tr><tr><td>OpenStreetMap</td><td>Nov 2026 extract</td><td>Lakes, mapped drains, roads, railways, building footprints</td><td>Overpass API</td></tr></tbody></table>
+<p>All five Landsat scenes are from the dry season (February–March), with 0–0.1% scene cloud, so vegetation and water states are
+comparable. Surface reflectance was scaled (×0.0000275 − 0.2) and fill, cloud, dilated-cloud and cloud-shadow pixels were masked
+with QA_PIXEL; only the 2026 scene loses a noticeable share of the catchment (4.4%). Every raster was warped
+to one 30 m grid in WGS 84 / UTM 43N, so DEM, Landsat and WorldCover pixels align exactly.</p>
+
+<h2>4. Methods</h2>
+<p>The workflow (Figure 2) runs end-to-end as nine scripts executed with the Python interpreter bundled with QGIS.</p>
+<figure class="half"><img src="workflow.svg"><figcaption><b>Figure 2.</b> Processing workflow (script numbers in brackets).</figcaption></figure>
+<h3>4.1 Terrain hydrology (objective 1)</h3>
+<p>The DEM was conditioned with QGIS's <i>Fill sinks (Wang &amp; Liu)</i> algorithm (minimum slope 0.01°), which also returns D8 flow directions.
+Flow accumulation was computed by visiting cells from highest to lowest filled elevation. The system outlet is the cell of the
+OSM Varthur Lake polygon with the largest accumulation (the DEM spill point); every cell whose flow path passes through it forms the
+catchment. Cells draining ≥ 300 cells (0.27 km²) are channels; they were vectorised into 530 segments and given Strahler orders (max 5).
+The delineated areas — 150 km² at Bellandur and 260 km² at Varthur — agree with published values for the K&amp;C valley, which supports the routing.</p>
+<h3>4.2 Lakes and lake-to-lake corridors</h3>
+<p>Lake polygons are OSM <code>natural=water</code> / <code>landuse=reservoir</code> features that are named or explicitly tagged lake/reservoir/pond,
+are ≥ 2 ha and lie at least half inside the catchment; flooded quarries and untyped, unnamed channel widenings were excluded, and
+OSM zone polygons separated by 4–7 m bunds were dissolved. For each lake the outlet is its highest-accumulation cell; the D8 path
+was followed downstream until it entered another lake, giving that lake's <i>terrain corridor</i>. The 52 corridors total
+112 km and were cut into 1006 segments of ≈ 100 m; reaches shared by several corridors are segmented once.
+Each segment carries the National Green Tribunal (NGT, O.A. 222/2014, 4 May 2016) buffer for its drain class — 50 m (Strahler ≥ 4,
+primary), 35 m (order 3, secondary) or 25 m (tertiary) — and lakes a 75 m buffer. The Supreme Court later set these enhanced buffers
+aside (2019), so they are used here as an analytical reference width, not as current legal setbacks.</p>
+<h3>4.3 Land-cover mapping and validation (objective 2, RQ1)</h3>
+<p>Four indices were computed per epoch: NDVI, MNDWI (green/SWIR1), NDBI and a SWIR ratio (SWIR1−SWIR2)/(SWIR1+SWIR2). Comparing
+them against WorldCover classes showed that urban surfaces separate from dry grass, fallow and bare soil on MNDWI (built ≈ −0.33
+vs ≈ −0.47) and on the SWIR ratio (≈ 0.08 vs 0.15–0.17). The rule set is applied in order: <b>water</b> MNDWI &gt; -0.1 and NDVI &lt; 0.30;
+<b>vegetation</b> NDVI &gt; 0.4; <b>built-up</b> MNDWI &gt; -0.42 and SWIR ratio &lt; 0.16; otherwise <b>open land</b>.
+The four thresholds were chosen by a grid search over 2,016 combinations maximising balanced accuracy on 7,397 reference points
+drawn from the "black" squares of a 1 km checkerboard; the "white" squares were reserved for validation, giving a spatially separated
+hold-out (stratified by map class, following Olofsson et al. 2014). A 3 × 3 majority filter removed isolated pixels. Finally a
+temporal-consistency rule treats urbanisation as irreversible: a pixel mapped built-up in one epoch but not in every later epoch
+(typically a fallow field that later re-greens) is relabelled open land.</p>
+<h3>4.4 Corridor–development overlay (RQ2)</h3>
+<p>QGIS Processing tools produced six criteria per segment: built-up share of its NGT buffer in 2026 and its gain since 2001
+(<i>zonal histogram</i> on each land-cover raster); road and rail crossings of the flow path (<i>line intersections</i> with OSM; major roads
+and rail count 1, residential 0.4); flow importance (log contributing area); distance from the segment to the nearest mapped OSM drain or
+stream (<i>join attributes by nearest</i>); and OSM building-footprint cover of the buffer (<i>intersection</i>). Segments were also typed:
+<b>potential break</b> = buffer ≥ 75% built-up and no mapped drain within 100 m; <b>potential constriction</b> = ≥ 50% built-up with a
+crossing; <b>encroached buffer</b> = ≥ 50% built-up; otherwise <b>largely open</b>.</p>
+<h3>4.5 Weighted overlay, ranking and sensitivity (RQ3, RQ4)</h3>
+<p>Criteria were scaled to 0–1 and combined as score = 0.30 built-up 2026 + 0.20 built-up gain + 0.15 crossings + 0.15 flow importance +
+0.10 drain mismatch + 0.10 building cover. Segments were classed by score percentile (Very high ≥ P90, High P75–90, Moderate
+P50–75, Low &lt; P50). Field-check sites are the highest-scoring segments, picked greedily at least 400 m apart. Each lake connection
+receives a length-weighted mean score and a <i>narrowing index</i> = (open share 2001 − open share 2026) / open share 2001 of its buffer.
+To test robustness, the ranking was recomputed under equal weights, land-cover-heavy and infrastructure-heavy weights, and with each
+criterion removed in turn.</p>
+
+<h2 class="pb">5. Results</h2>
+<h3>5.1 Terrain and drainage</h3>
+<p>The channel network totals 362 km (drainage density 1.39 km/km²). The trunk valley runs west-to-east from Lalbagh through
+Koramangala to Bellandur, joined from the south by the Madiwala, Begur and Chikka Begur chains, and continues past the Saul Kere and
+Kaggadasapura branches to Varthur (Figures 3–4). Only 31 km of the 112 km of lake-to-lake corridor lie within 30 m of a channel
+mapped in OSM, and 46 km (42%) are more than 100 m from any mapped drain (Figure 4).</p>
+<figure class="map"><img src="../../outputs/maps/02_terrain_drainage.png"><figcaption><b>Figure 3.</b> Copernicus GLO-30 elevation and the terrain-derived drainage network by Strahler order.</figcaption></figure>
+<figure class="map"><img src="../../outputs/maps/03_flow_accumulation_vs_mapped_drains.png"><figcaption><b>Figure 4.</b> Flow accumulation (contributing area, log scale) compared with drains and streams mapped in OpenStreetMap.</figcaption></figure>
+<figure class="chart"><img src="../../outputs/figures/fig04_lake_network_schematic.png"><figcaption><b>Figure 5.</b> Lake network implied by the terrain: each arrow is one lake-to-lake corridor.</figcaption></figure>
+
+<h3>5.2 Accuracy of the land-cover maps</h3>
+<p>On the independent hold-out (1,200 points), the four-class map reaches 69% overall accuracy (κ = 0.59) and the
+three-class version (water / pervious / built-up) 80% (κ = 0.70) (Table 2). Built-up — the class the analysis
+depends on — has a user's accuracy of 91% and a producer's accuracy of 76%: where the map says built-up it
+almost always is, while some built-up land (mostly tree-lined residential blocks) is missed. Built-up shares are therefore conservative.
+Most remaining confusion is between vegetation and open land, which WorldCover's annual labels cannot resolve for a single dry-season date.</p>
+<p style="margin-bottom:0"><b>Table 2.</b> Three-class confusion matrix, 2021 map vs ESA WorldCover 2021 (hold-out squares).</p>
+<table class="small"><thead><tr><th>Map \ Reference</th><th>Water</th><th>Pervious</th><th>Built-up</th><th>User&#x27;s acc.</th></tr></thead><tbody><tr><td>Water</td><td>298</td><td>90</td><td>12</td><td>0.74</td></tr><tr><td>Pervious</td><td>1</td><td>298</td><td>101</td><td>0.74</td></tr><tr><td>Built-up</td><td>0</td><td>36</td><td>364</td><td>0.91</td></tr><tr><td>Producer&#x27;s acc.</td><td>1.00</td><td>0.70</td><td>0.76</td><td></td></tr></tbody></table>
+
+<h3>5.3 RQ1 — How has land cover changed?</h3>
+<p>Built-up land grew from 58 km² (22%) in 2001 to 144 km² (58%) in 2026 (Table 3,
+Figures 6–8). The fastest decade was 2001–2011 (+41 km²), matching the Outer Ring Road / IT build-out around Bellandur;
+after 2016 growth moved south and east into the Begur, Sarjapur and Varthur sub-catchments (Figure 7). Of the new built-up land,
+73 km² came from open land and 16 km² from vegetation. Inside the lake-to-lake corridor buffers the built-up
+share climbed from 18% to 59% — starting <i>below</i> the catchment average and ending above it — so the valley floors
+urbanised faster than the land around them. The length of corridor whose buffer is at least half built-up grew from
+19 km (2001) to 41, 46, 53 and 66 km (2026).</p>
+<p style="margin-bottom:0"><b>Table 3.</b> Land cover of the 260 km² catchment by epoch.</p>
+<table class=""><thead><tr><th>Year</th><th>Scene</th><th>Water</th><th>Vegetation</th><th>Built-up</th><th>Open land</th><th>Valid pixels</th></tr></thead><tbody><tr><td>2001</td><td>LE07 20010303</td><td>5.5 km² (2.1%)</td><td>51.0 km² (19.6%)</td><td>58.0 km² (22.3%)</td><td>145.7 km² (56.0%)</td><td>99.92%</td></tr><tr><td>2011</td><td>LT05 20110307</td><td>4.1 km² (1.6%)</td><td>44.8 km² (17.2%)</td><td>99.2 km² (38.1%)</td><td>112.2 km² (43.1%)</td><td>100.0%</td></tr><tr><td>2016</td><td>LC08 20160320</td><td>3.5 km² (1.3%)</td><td>64.0 km² (24.6%)</td><td>111.0 km² (42.6%)</td><td>82.0 km² (31.5%)</td><td>100.0%</td></tr><tr><td>2021</td><td>LC08 20210302</td><td>3.2 km² (1.2%)</td><td>70.0 km² (26.9%)</td><td>126.3 km² (48.5%)</td><td>60.7 km² (23.3%)</td><td>99.92%</td></tr><tr><td>2026</td><td>LC08 20260212</td><td>4.5 km² (1.8%)</td><td>57.4 km² (23.0%)</td><td>144.2 km² (57.9%)</td><td>43.0 km² (17.3%)</td><td>95.63%</td></tr></tbody></table>
+<figure class="map"><img src="../../outputs/maps/04_landcover_2001_2026.png"><figcaption><b>Figure 6.</b> Land cover in each of the five epochs.</figcaption></figure>
+<figure class="map"><img src="../../outputs/maps/05_urbanisation_timing.png"><figcaption><b>Figure 7.</b> Epoch from which each pixel is continuously built-up.</figcaption></figure>
+<figure class="chart"><img src="../../outputs/figures/fig02_builtup_trend.png"><figcaption><b>Figure 8.</b> Built-up share of the whole catchment and of the corridor buffers.</figcaption></figure>
+<p>The lakes themselves changed state rather than area. Bellandur's open water fell from 56% of its polygon in 2001 to
+25% in 2016 as weed mats spread (vegetated area 136.3 → 234.2 ha), and in
+2021 both Bellandur and Varthur show no open water at all, with most of the bed mapped as open land
+(105.8 and 122.0 ha). This is consistent with the lakes being drained for desilting and
+rejuvenation works at that time. By 2026 Varthur holds 58% open water. Some lake-bed pixels in 2026 (e.g. 64.7 ha
+in Bellandur) fall in the built-up class; these are exposed sediment and works, not buildings, and lake interiors are not used in
+the corridor criteria (Figure 9).</p>
+<figure class="chart"><img src="../../outputs/figures/fig03_lake_open_water.png"><figcaption><b>Figure 9.</b> Share of each of the eight largest lake polygons detected as open water in each epoch.</figcaption></figure>
+
+<h3 class="pb">5.4 RQ2 — Where do flow paths meet built-up land and roads?</h3>
+<p>Of 112 km of corridor, 24 km are <b>potential breaks</b> (built over, no mapped
+open drain), 14 km are <b>potential constrictions</b> (built-up reaches crossed by roads or rail),
+28 km have <b>encroached buffers</b>, and 46 km remain <b>largely open</b> (Figure 10).
+The flow paths are crossed 978 times: 939 by roads (230 by tertiary-or-higher roads) and 39 by railway or metro alignments.
+Potential breaks cluster along the southern tributaries (Begur → Bellandur, Somasundarapalya → Bellandur, Sarakki → Madiwala), in the
+dense grid of HSR Layout / Koramangala, and on the Halanayakanahalli → Saul Kere link across Sarjapur Road. The Bellandur → Varthur reach
+itself is largely open or encroached at the buffer edge, with conflicts concentrated near its crossings (Figure 11).</p>
+<figure class="map"><img src="../../outputs/maps/06_corridor_conflicts.png"><figcaption><b>Figure 10.</b> Conflict type of each 100 m corridor segment, over 2026 land cover, with road and rail crossings.</figcaption></figure>
+<figure class="map"><img src="../../outputs/maps/06b_bellandur_varthur_detail.png"><figcaption><b>Figure 11.</b> Detail of the Bellandur–Varthur reach on Sentinel-2 imagery (1 February 2026) with NGT buffers and OSM buildings.</figcaption></figure>
+
+<h3 class="pb">5.5 RQ3 — Which lake connections look most narrowed or obstructed?</h3>
+<p>The weighted overlay puts 11 km of corridor in the Very high class and 17 km in High (Figure 12).
+Ranked by length-weighted mean score (Table 4, Figures 13–14), the most obstructed links are short headwater connections
+that were entirely open in 2001 and are now 84% built-up (e.g. Krishna Nagara Lake → Chunchagatta Lake),
+and the long southern trunks into Bellandur: Begur → Bellandur (built-up 19% → 84%, narrowing
+index 0.799) and Chikka Begur → Bellandur. The Gottigere → Hulimavu → Madiwala chain and Halanayakanahalli → Saul Kere
+follow. Across all 52 connections, the open share of corridor buffers fell by a median narrowing index of
+0.44.</p>
+<p style="margin-bottom:0"><b>Table 4.</b> The fifteen lake connections with the highest mean bottleneck score.</p>
+<table class="small"><thead><tr><th>Rank</th><th>From lake</th><th>To lake</th><th>Length (km)</th><th>Mean score</th><th>Built-up 2001 → 2026</th><th>Narrowing index</th><th>Crossings / km</th><th>% no open drain</th></tr></thead><tbody><tr><td>1</td><td>Krishna Nagara Lake</td><td>Chunchagatta Lake</td><td>1.57</td><td>0.65</td><td>0% → 84%</td><td>0.835</td><td>15.94</td><td>100%</td></tr><tr><td>2</td><td>Begur Lake</td><td>Bellandur Lake</td><td>8.25</td><td>0.612</td><td>19% → 84%</td><td>0.799</td><td>14.92</td><td>37%</td></tr><tr><td>3</td><td>Gottigere Tank</td><td>Hulimavu Lake</td><td>2.4</td><td>0.606</td><td>4% → 74%</td><td>0.731</td><td>14.56</td><td>78%</td></tr><tr><td>4</td><td>Chikka Beguru Lake</td><td>Bellandur Lake</td><td>7.61</td><td>0.605</td><td>20% → 82%</td><td>0.778</td><td>15.37</td><td>40%</td></tr><tr><td>5</td><td>Begur Kere</td><td>Chikka Beguru Lake</td><td>0.88</td><td>0.602</td><td>0% → 82%</td><td>0.819</td><td>12.48</td><td>100%</td></tr><tr><td>6</td><td>Halanayakanahalli Lake</td><td>Saul Kere</td><td>2.78</td><td>0.59</td><td>0% → 74%</td><td>0.739</td><td>6.12</td><td>71%</td></tr><tr><td>7</td><td>Unnamed lake 28</td><td>Bellandur Lake</td><td>6.37</td><td>0.577</td><td>31% → 79%</td><td>0.7</td><td>15.08</td><td>37%</td></tr><tr><td>8</td><td>Singasandra Lake</td><td>Chikka Beguru Lake</td><td>1.03</td><td>0.569</td><td>43% → 95%</td><td>0.912</td><td>20.46</td><td>25%</td></tr><tr><td>9</td><td>Ambalipura Upper Lake</td><td>Ambalipura Lower Lake</td><td>0.35</td><td>0.564</td><td>0% → 69%</td><td>0.693</td><td>11.44</td><td>100%</td></tr><tr><td>10</td><td>Sarakki Kere</td><td>Madiwala Lake</td><td>4.11</td><td>0.556</td><td>46% → 82%</td><td>0.663</td><td>13.86</td><td>50%</td></tr><tr><td>11</td><td>Madiwala Lake</td><td>Bellandur Lake</td><td>5.3</td><td>0.55</td><td>35% → 74%</td><td>0.601</td><td>16.99</td><td>22%</td></tr><tr><td>12</td><td>Somasundarapalya Lake</td><td>Bellandur Lake</td><td>6.34</td><td>0.546</td><td>16% → 73%</td><td>0.685</td><td>11.83</td><td>40%</td></tr><tr><td>13</td><td>Hulimavu Lake</td><td>Madiwala Lake</td><td>3.81</td><td>0.542</td><td>3% → 72%</td><td>0.711</td><td>12.08</td><td>18%</td></tr><tr><td>14</td><td>Byrasandra Lake</td><td>Bellandur Lake</td><td>8.32</td><td>0.521</td><td>51% → 79%</td><td>0.57</td><td>15.14</td><td>25%</td></tr><tr><td>15</td><td>Arekere Lake</td><td>Madiwala Lake</td><td>3.71</td><td>0.508</td><td>13% → 71%</td><td>0.664</td><td>12.95</td><td>15%</td></tr></tbody></table>
+<figure class="map"><img src="../../outputs/maps/08_lake_connection_scores.png"><figcaption><b>Figure 13.</b> Lake connections coloured by mean bottleneck score; labels give the rank.</figcaption></figure>
+<figure class="chart"><img src="../../outputs/figures/fig05_connection_ranking.png"><figcaption><b>Figure 14.</b> Top-15 connections by mean score with their change in built-up share.</figcaption></figure>
+<p><b>Robustness.</b> The ranking barely depends on the exact weights: across nine alternative schemes the Spearman correlation with the
+base ranking is 0.94–0.99 for segments and 0.95–0.99 for connections (Table 5, Figure 15).
+The exact top-15 <i>site</i> list is more sensitive: dropping built-up gain or emphasising infrastructure retains only 4–7 of the 15 sites, because many
+segments have similarly high scores. The connection ranking and the priority map are therefore robust findings; the specific site
+order should be read as a shortlist rather than a strict ranking.</p>
+<p style="margin-bottom:0"><b>Table 5.</b> Sensitivity of the ranking to the weighting scheme.</p>
+<table class="small"><thead><tr><th>Weighting scheme</th><th>Spearman ρ (segments)</th><th>Spearman ρ (connections)</th><th>Top-15 sites retained</th></tr></thead><tbody><tr><td>equal weights</td><td>0.977</td><td>0.968</td><td>13/15</td></tr><tr><td>land-cover heavy</td><td>0.981</td><td>0.988</td><td>13/15</td></tr><tr><td>infrastructure heavy</td><td>0.935</td><td>0.955</td><td>7/15</td></tr><tr><td>without builtup_now</td><td>0.966</td><td>0.947</td><td>15/15</td></tr><tr><td>without builtup_gain</td><td>0.935</td><td>0.966</td><td>4/15</td></tr><tr><td>without crossings</td><td>0.976</td><td>0.991</td><td>11/15</td></tr><tr><td>without flow_importance</td><td>0.983</td><td>0.966</td><td>10/15</td></tr><tr><td>without drain_mismatch</td><td>0.974</td><td>0.975</td><td>7/15</td></tr><tr><td>without building_overlap</td><td>0.986</td><td>0.985</td><td>12/15</td></tr></tbody></table>
+<figure class="chart"><img src="../../outputs/figures/fig07_weight_sensitivity.png"><figcaption><b>Figure 15.</b> Rank correlation with the base weighting.</figcaption></figure>
+
+<h3 class="pb">5.6 RQ4 — Which locations merit field verification?</h3>
+<p>Fifteen sites at least 400 m apart were selected (Figure 12, Table 6). All have NGT buffers that were largely open in 2001 and are
+now fully built-up, and most combine this with a road crossing or with no mapped drain on the terrain path (Figure 16).
+For each site the field-check atlas (<code>outputs/maps/09_field_check_atlas.pdf</code>, example in Figure 17) shows Sentinel-2 2026 next to
+Landsat 2001, the buffers, crossings and buildings, and a suggested check — e.g. culvert opening under the crossing road, presence of an open or covered
+drain, or structures inside the buffer.</p>
+<figure class="map"><img src="../../outputs/maps/07_bottleneck_priority_sites.png"><figcaption><b>Figure 12.</b> Bottleneck priority of every corridor segment and the 15 ranked field-check sites.</figcaption></figure>
+<p style="margin-bottom:0"><b>Table 6.</b> Ranked field-check sites.</p>
+<table class="small"><thead><tr><th>#</th><th>Score</th><th>Lake connection</th><th>Lat, Lon</th><th>Built-up 2001→2026</th><th>Crossing roads</th><th>Suggested field check</th></tr></thead><tbody><tr><td>1</td><td>0.881</td><td>Begur Lake → Bellandur Lake</td><td>12.91292, 77.63437</td><td>12% → 100%</td><td>16th Cross Road, 17th Cross Road</td><td>inspect culvert / bridge opening under 16th Cross Road, 17th Cross Road; confirm whether an open or covered drain carries flow here; check for structures within the NGT buffer</td></tr><tr><td>2</td><td>0.854</td><td>Gottigere Tank → Hulimavu Lake</td><td>12.86211, 77.59295</td><td>14% → 100%</td><td>–</td><td>inspect culvert / bridge opening under the crossing road; confirm whether an open or covered drain carries flow here; check for structures within the NGT buffer</td></tr><tr><td>3</td><td>0.85</td><td>Somasundarapalya Lake → Bellandur Lake</td><td>12.91369, 77.63824</td><td>0% → 100%</td><td>14th Main Road</td><td>inspect culvert / bridge opening under 14th Main Road; confirm whether an open or covered drain carries flow here; check for structures within the NGT buffer</td></tr><tr><td>4</td><td>0.837</td><td>Bellandur Lake → Varthur Lake</td><td>12.93792, 77.6805</td><td>0% → 100%</td><td>–</td><td>check for structures within the NGT buffer</td></tr><tr><td>5</td><td>0.833</td><td>Lalbagh Tank → Bellandur Lake</td><td>12.95324, 77.58671</td><td>0% → 100%</td><td>Lalbagh Fort Road</td><td>inspect culvert / bridge opening under Lalbagh Fort Road; confirm whether an open or covered drain carries flow here; check for structures within the NGT buffer</td></tr><tr><td>6</td><td>0.832</td><td>Halanayakanahalli Lake → Saul Kere</td><td>12.90939, 77.68793</td><td>0% → 100%</td><td>Sarjapura Road</td><td>inspect culvert / bridge opening under Sarjapura Road; confirm whether an open or covered drain carries flow here; check for structures within the NGT buffer</td></tr><tr><td>7</td><td>0.826</td><td>Sarakki Kere → Madiwala Lake</td><td>12.9017, 77.59087</td><td>0% → 100%</td><td>18th Cross Road</td><td>inspect culvert / bridge opening under 18th Cross Road; confirm whether an open or covered drain carries flow here; check for structures within the NGT buffer</td></tr><tr><td>8</td><td>0.82</td><td>Begur Lake → Bellandur Lake</td><td>12.88126, 77.62962</td><td>0% → 100%</td><td>Vishwapriyanagar Main Road</td><td>inspect culvert / bridge opening under Vishwapriyanagar Main Road; confirm whether an open or covered drain carries flow here; check for structures within the NGT buffer</td></tr><tr><td>9</td><td>0.819</td><td>Halanayakanahalli Lake → Saul Kere</td><td>12.91105, 77.68463</td><td>0% → 100%</td><td>Sarjapura Road</td><td>inspect culvert / bridge opening under Sarjapura Road; check for structures within the NGT buffer</td></tr><tr><td>10</td><td>0.818</td><td>Begur Lake → Bellandur Lake</td><td>12.89805, 77.63062</td><td>0% → 100%</td><td>–</td><td>inspect culvert / bridge opening under the crossing road; check for structures within the NGT buffer</td></tr><tr><td>11</td><td>0.816</td><td>Bellandur Lake → Varthur Lake</td><td>12.93552, 77.67716</td><td>0% → 100%</td><td>Bellandur Lake Road</td><td>inspect culvert / bridge opening under Bellandur Lake Road; confirm whether an open or covered drain carries flow here; check for structures within the NGT buffer</td></tr><tr><td>12</td><td>0.815</td><td>Saul Kere → Varthur Lake</td><td>12.9298, 77.68013</td><td>0% → 100%</td><td>Kariammana Agrahara Road</td><td>inspect culvert / bridge opening under Kariammana Agrahara Road; check for structures within the NGT buffer</td></tr><tr><td>13</td><td>0.812</td><td>Kodathi Kere → Chikka Bellanduru Lake</td><td>12.90552, 77.72159</td><td>0% → 100%</td><td>–</td><td>confirm whether an open or covered drain carries flow here; check for structures within the NGT buffer</td></tr><tr><td>14</td><td>0.811</td><td>Somasundarapalya Lake → Bellandur Lake</td><td>12.90688, 77.64176</td><td>0% → 100%</td><td>–</td><td>inspect culvert / bridge opening under the crossing road; confirm whether an open or covered drain carries flow here; check for structures within the NGT buffer</td></tr><tr><td>15</td><td>0.808</td><td>Hulimavu Lake → Madiwala Lake</td><td>12.87715, 77.60609</td><td>0% → 100%</td><td>–</td><td>inspect culvert / bridge opening under the crossing road; confirm whether an open or covered drain carries flow here; check for structures within the NGT buffer</td></tr></tbody></table>
+<figure class="chart"><img src="../../outputs/figures/fig06_site_drivers.png"><figcaption><b>Figure 16.</b> Weighted contribution of each criterion to the score of every field-check site.</figcaption></figure>
+<figure class="map"><img src="../../outputs/maps/atlas/site_01.png"><figcaption><b>Figure 17.</b> Field-check atlas page for site 1 (Begur → Bellandur): Sentinel-2 2026 (left) and Landsat 2001 (right).</figcaption></figure>
+
+<h2 class="pb">6. Discussion and limitations</h2>
+<p><b>What the results show.</b> Development has not simply grown <i>near</i> the lake network — it has grown faster <i>on</i> it. Corridor
+buffers went from less built-up than the catchment in 2001 to more built-up by 2026, and about two-fifths of corridor length now combines a
+built-up buffer with either no visible open channel or a road crossing. The most affected links are the southern feeders of Bellandur and
+small headwater links in newly urbanised layouts, which is where restoration of channel continuity, culvert upsizing or buffer enforcement
+would matter most. The approach is transparent: every criterion, threshold and weight is in <code>scripts/config.py</code>, and the
+sensitivity test shows the corridor-level conclusions do not hinge on the weights.</p>
+<p><b>Limitations.</b> (1) DEM flow paths are terrain estimates. GLO-30 is a surface model, so buildings and trees add relief noise,
+and the paths cannot see culverts, underground or realigned drains; a "potential break" may be a working covered drain.
+(2) The 30 m land-cover maps cannot resolve narrow channels or individual structures. Built-up is under-mapped under tree canopy (producer's
+accuracy 76%), and the reference (WorldCover) has its own ≈ 75–80% accuracy. (3) Sensors differ across epochs (ETM+, TM, OLI);
+thresholds calibrated on 2021 OLI were applied to all years, and the temporal rule cannot correct the final (2026) epoch.
+(4) OSM completeness varies: missing drains inflate drain mismatch and missing buildings deflate building cover. Metro alignments
+(32 crossings, mostly elevated viaducts) are counted as crossings although their piers obstruct little. (5) NGT buffer widths are used as analytical references, not
+current legal setbacks. Consequently every conflict is reported as a <i>potential</i> bottleneck pending field verification.</p>
+<p><b>Next steps.</b> Field visits to the 15 sites with the atlas; acquisition of BBMP storm-water-drain and culvert inventories to replace OSM
+drains; a hydraulic check (rational-method peak flow vs culvert capacity) at confirmed constrictions; and repeating the analysis with a
+bare-earth DTM or LiDAR where available.</p>
+
+<h2>7. Conclusions</h2>
+<p>(1) A 260 km² Varthur catchment with 53 lakes and 52 terrain-derived lake-to-lake corridors (112 km) was delineated in QGIS.
+(2) Built-up land rose from 22% to 58% of the catchment between 2001 and 2026 and from 18% to 59% inside corridor
+buffers (RQ1). (3) 24 km of corridor are potential breaks and 14 km potential constrictions,
+with 978 road/rail crossings (RQ2). (4) The southern chains into Bellandur and recently urbanised headwater links are the most obstructed connections,
+and this ranking is robust to the weights (RQ3). (5) Fifteen sites are prioritised for field verification, each documented in an atlas page (RQ4).</p>
+
+<h2>References</h2>
+<ol class="refs">
+<li>Hebbar, R. et al. Assessment of long-term changes in lakes and natural drainage patterns of Bengaluru city using historical satellite images. NRSC/ISRO and KLCDA.</li>
+<li>Urbanization and seasonal effects on the lake ecosystem dynamics from 2002 to 2022 in Bengaluru, South India. <i>Environmental Challenges</i> (2024). doi:10.1016/j.envc.2024.100944</li>
+<li>Flood Routing in the Catchment of Urbanized Lakes. <i>Aquatic Procedia</i> 4 (2015) 1173–1180. doi:10.1016/j.aqpro.2015.02.149</li>
+<li>Wang, L. &amp; Liu, H. (2006). An efficient method for identifying and filling surface depressions in digital elevation models for hydrologic analysis and modelling. <i>IJGIS</i> 20(2), 193–213.</li>
+<li>O'Callaghan, J. F. &amp; Mark, D. M. (1984). The extraction of drainage networks from digital elevation data. <i>CVGIP</i> 28, 323–344.</li>
+<li>Strahler, A. N. (1957). Quantitative analysis of watershed geomorphology. <i>Transactions AGU</i> 38(6), 913–920.</li>
+<li>Xu, H. (2006). Modification of normalised difference water index (NDWI) to enhance open water features. <i>IJRS</i> 27(14), 3025–3033.</li>
+<li>Zha, Y., Gao, J. &amp; Ni, S. (2003). Use of normalized difference built-up index in automatically mapping urban areas from TM imagery. <i>IJRS</i> 24(3), 583–594.</li>
+<li>Olofsson, P. et al. (2014). Good practices for estimating area and assessing accuracy of land change. <i>Remote Sensing of Environment</i> 148, 42–57.</li>
+<li>Zanaga, D. et al. (2022). ESA WorldCover 10 m 2021 v200. doi:10.5281/zenodo.7254221</li>
+<li>National Green Tribunal (2016). Forward Foundation &amp; Ors. v. State of Karnataka &amp; Ors., O.A. No. 222/2014, judgment of 4 May 2016.</li>
+<li>European Space Agency (2021). Copernicus DEM GLO-30. doi:10.5270/ESA-c5d3d65</li>
+</ol>
+
+<h2>Appendix — Reproducing the project</h2>
+<p>Install QGIS 3.44 LTR, then run <code>bash scripts/run_all.sh</code> (steps 01–08 use the QGIS Python; step 09 needs <code>pypdf</code>, see
+<code>requirements.txt</code>). Open <code>Bellandur_Varthur_Lake_Connectivity.qgz</code> in QGIS to explore all layers; the nine print layouts and
+the atlas are stored in the project (Project → Layouts).</p>
+</body></html>
