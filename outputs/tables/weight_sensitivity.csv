@@ -1,0 +1,10 @@
+scheme,spearman_segments,spearman_connections,top_sites_retained
+equal weights,0.977,0.968,13/15
+land-cover heavy,0.981,0.988,13/15
+infrastructure heavy,0.935,0.955,7/15
+without builtup_now,0.966,0.947,15/15
+without builtup_gain,0.935,0.966,4/15
+without crossings,0.976,0.991,11/15
+without flow_importance,0.983,0.966,10/15
+without drain_mismatch,0.974,0.975,7/15
+without building_overlap,0.986,0.985,12/15

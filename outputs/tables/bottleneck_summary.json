@@ -1,0 +1,20 @@
+{
+ "thresholds": {
+  "p50": 0.48979937855400923,
+  "p75": 0.6504684859777478,
+  "p90": 0.7250160368898131
+ },
+ "length_km_by_priority": {
+  "Very high": 11.294999999999995,
+  "Low": 55.530200000000036,
+  "High": 16.793799999999987,
+  "Moderate": 28.10189999999996
+ },
+ "length_km_by_conflict_type": {
+  "Potential break (built over, no open drain mapped)": 23.916799999999963,
+  "Largely open": 45.923899999999946,
+  "Encroached buffer": 27.72979999999996,
+  "Potential constriction (crossing in built-up reach)": 14.150400000000003
+ },
+ "n_segments": 1006
+}

@@ -1,0 +1,18 @@
+Independent hold-out (white blocks of a 1 km checkerboard); reference = ESA WorldCover 2021
+Four classes
+map \ reference,Water,Vegetation,Built-up,Open land,user_accuracy
+Water,228,52,8,12,0.76
+Vegetation,3,203,46,48,0.677
+Built-up,0,13,277,10,0.923
+Open land,0,71,108,121,0.403
+producer_accuracy,0.987,0.599,0.631,0.634
+overall_accuracy,0.691,kappa,0.588,n,1200
+
+Three classes (vegetation + open land = pervious)
+map \ reference,Water,Pervious,Built-up,user_accuracy
+Water,298,90,12,0.745
+Pervious,1,298,101,0.745
+Built-up,0,36,364,0.91
+producer_accuracy,0.997,0.703,0.763
+overall_accuracy,0.8,kappa,0.7,n,1200
+
