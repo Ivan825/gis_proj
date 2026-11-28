@@ -248,6 +248,16 @@ def build_layers():
         ("Encroached buffer", line("#fdbf6f", 1.0), "Encroached buffer (≥ 50 % built-up)"),
         ("Largely open", line("#33a02c", 0.9), "Largely open corridor"),
     ])
+    L["conflict_wide"] = vlayer("segment_scores", "Conflict type (per 100 m segment)")
+    categorized(L["conflict_wide"], "conflict_type", [
+        ("Potential break (built over, no open drain mapped)", line("#b2182b", 1.7), "Potential break – built over, no open drain mapped"),
+        ("Potential constriction (crossing in built-up reach)", line("#ff7f00", 1.7), "Potential constriction – crossing in built-up reach"),
+        ("Encroached buffer", line("#5c3a92", 1.3), "Encroached buffer (≥ 50 % built-up)"),
+        ("Largely open", line("#1b7837", 1.1), "Largely open corridor"),
+    ])
+    L["lc2026_faint"] = rlayer(C.PROC / "landcover_2026.tif", "Land cover 2026 (faded)")
+    paletted(L["lc2026_faint"], [(k, c, n) for k, (c, n) in LC_COL.items()])
+    L["lc2026_faint"].setOpacity(0.35)
     L["prio"] = vlayer("segment_scores", "Bottleneck priority (weighted overlay)")
     categorized(L["prio"], "priority", [(k, line(c, {"Very high": 1.5, "High": 1.2, "Moderate": 0.9, "Low": 0.7}[k]),
                                          f"{k}") for k, c in PRIORITY_COL.items()])
@@ -269,10 +279,10 @@ def build_layers():
     # add to project in groups (bottom -> top drawing order handled by map layer lists)
     root = P.layerTreeRoot()
     groups = {
-        "Results – bottlenecks": ["sites", "prio", "conflict", "conn", "cross"],
+        "Results – bottlenecks": ["sites", "prio", "conflict", "conflict_wide", "conn", "cross"],
         "Lakes and corridors": ["outlet", "outlets", "corr", "lakes_lab", "lakes", "lake_buf", "corr_buf"],
         "Hydrology": ["drain", "acc", "catch", "mask"],
-        "Land cover": ["urb"] + [f"lc{y}" for y in YEARS],
+        "Land cover": ["urb", "lc2026_faint"] + [f"lc{y}" for y in YEARS],
         "Context (OSM)": ["bld", "osm_ww", "rail", "roads", "roads_all"],
         "Imagery and terrain": (["s2"] if "s2" in L else []) + [f"tc{y}" for y in YEARS] + ["hill", "hill_light", "dem"],
     }
@@ -483,7 +493,7 @@ def build_maps(L):
            "Wang & Liu sink filling (QGIS) → D8 flow directions → flow accumulation; channels start at 0.27 km² contributing area", 2)
     standard(lay, [L["outlet"], L["lakes"], L["drain"], L["catch"], L["mask"], L["hill"], L["dem"]],
              [L["drain"], L["lakes"], L["catch"], L["dem"]], catch_ext,
-             notes=("530 channel segments up to Strahler order 5. Elevation falls from ≈ 950 m on the "
+             notes=("530 channel segments up to Strahler order 5. Elevation falls from ≈ 970 m on the "
                     "western ridge (Lalbagh / Jayanagar) to ≈ 860 m at Varthur. Copernicus GLO-30 is a surface "
                     "model, so buildings and trees add noise; paths are terrain estimates, not surveyed drains."))
     exports.append((lay, "02_terrain_drainage"))
@@ -510,14 +520,14 @@ def build_maps(L):
         m = add_map(lay, [L["catch"], L["mask"], L[f"lc{yr}"]], ext, x, y, W_, H_, grid=False)
         add_text(lay, str(yr), x + 2, y + 1.5, 11, True, "#111111")
     add_legend(lay, m, [L["lc2026"], L["catch"]], 202, 114, "Land cover")
-    add_scalebar(lay, m, 202, 150, 2, 4)
+    add_scalebar(lay, m, 202, 157, 2, 3)
     add_north(lay, 278, 112, 10)
     import csv as _csv
     rows = list(_csv.DictReader(open(C.TABLES / "landcover_area_catchment.csv")))
     txt = "Share of catchment (%)\nYear   Built   Veg.   Open   Water\n" + "\n".join(
         f"{r['year']}   {float(r['Built-up_pct']):5.1f}   {float(r['Vegetation_pct']):5.1f}   {float(r['Open land_pct']):5.1f}   {float(r['Water_pct']):4.1f}"
         for r in rows)
-    add_text(lay, txt, 202, 160, 6.3, False, "#222222", 90, 32)
+    add_text(lay, txt + "\nWhite patches in 2026 = cloud-masked pixels.", 202, 167, 6, False, "#222222", 90, 27)
     exports.append((lay, "04_landcover_2001_2026"))
 
     # 5 ── urbanisation epoch
@@ -535,8 +545,8 @@ def build_maps(L):
     lay = new_layout("06 Corridor conflicts")
     header(lay, "Where terrain corridors meet development (RQ2)",
            "Each 100 m corridor segment typed by 2026 built-up share of its NGT buffer, road/rail crossings and presence of a mapped open drain", 6)
-    standard(lay, [L["outlet"], L["cross"], L["conflict"], L["lakes"], L["catch"], L["mask"], L["lc2026"], L["hill_light"]],
-             [L["conflict"], L["cross"], L["lc2026"], L["lakes"]], catch_ext,
+    standard(lay, [L["outlet"], L["conflict_wide"], L["lakes"], L["catch"], L["mask"], L["lc2026_faint"], L["hill_light"]],
+             [L["conflict_wide"], L["lc2026_faint"], L["lakes"]], catch_ext,
              notes=("Of 112 km of lake-to-lake terrain corridor, 24 km are built over with no open drain mapped "
                     "(potential breaks) and 14 km are built-up reaches crossed by roads or rail (potential "
                     "constrictions). 978 road/rail crossings of the flow paths were found."))
