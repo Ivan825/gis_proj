@@ -1,0 +1,11 @@
+# Raw downloads (re-creatable with scripts/01_download_data.py)
+data/raw/
+# Intermediate scratch rasters
+data/work/
+# QGIS / OS clutter
+*.qgz~
+*.aux.xml
+__pycache__/
+.DS_Store
+.venv/
+.claude/
